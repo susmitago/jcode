@@ -12,6 +12,7 @@ use crate::{browser, gateway, memory, session, storage};
 mod ambient;
 
 mod menubar;
+mod pair_list;
 mod provider_setup;
 mod report_info;
 mod restart;
@@ -1579,20 +1580,7 @@ pub fn run_pair_command(list: bool, revoke: Option<String>) -> Result<()> {
     let mut registry = gateway::DeviceRegistry::load();
 
     if list {
-        if registry.devices.is_empty() {
-            eprintln!("No paired devices.");
-        } else {
-            eprintln!("\x1b[1mPaired devices:\x1b[0m\n");
-            for device in &registry.devices {
-                let last_seen = &device.last_seen;
-                eprintln!("  \x1b[36m{}\x1b[0m  ({})", device.name, device.id);
-                eprintln!("    Paired: {}  Last seen: {}", device.paired_at, last_seen);
-                if let Some(ref apns) = device.apns_token {
-                    eprintln!("    APNs: {}...", &apns[..apns.len().min(16)]);
-                }
-                eprintln!();
-            }
-        }
+        eprint!("{}", pair_list::format_paired_devices(&registry.devices));
         return Ok(());
     }
 
